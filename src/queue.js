@@ -65,8 +65,20 @@ const requestWorker = new Worker(
             } else {
                 await waitFor(500);
 
-                // Send requested data
-                await sendRequestedData({ ...result.data, ...job.data });
+                // Append Instagram URL to caption if caption exists
+                let enhancedCaption = result.data.caption || '';
+                if (enhancedCaption) {
+                    enhancedCaption = `${enhancedCaption}\n\n━━━━━━━━━━━━━━━\n🔗 ${job.data.requestUrl}`;
+                } else {
+                    enhancedCaption = `🔗 ${job.data.requestUrl}`;
+                }
+
+                // Send requested data with enhanced caption
+                await sendRequestedData({
+                    ...result.data,
+                    ...job.data,
+                    caption: enhancedCaption
+                });
 
                 // Delete document after successful processing
                 await ContentRequest.findByIdAndDelete(id);
